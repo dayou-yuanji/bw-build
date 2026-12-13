@@ -1,0 +1,49 @@
+--- a/ui/src/main/res/values/strings.xml
++++ b/ui/src/main/res/values/strings.xml
+@@ -1449,4 +1449,6 @@
+     <string name="having_trouble_get_help">Having trouble? Get help</string>
+     <string name="text_to_share_required">Text to share (required)</string>
+     <string name="invalid_app_pairing">Invalid app pairing</string>
++    <string name="vault_pro_account_required">Account is required.</string>
++    <string name="vault_pro_contact_required">Enter an email or phone number.</string>
+ </resources>
+--- a/ui/src/main/res/values-zh-rCN/strings.xml
++++ b/ui/src/main/res/values-zh-rCN/strings.xml
+@@ -1439,4 +1439,6 @@
+     <string name="turn_on_in_x">Turn on in %1$s</string>
+     <string name="having_trouble_get_help">Having trouble? Get help</string>
+     <string name="text_to_share_required">要分享的文本（必填）</string>
++    <string name="vault_pro_account_required">账号不能为空</string>
++    <string name="vault_pro_contact_required">邮箱和手机号至少填一个</string>
+ </resources>
+--- a/app/src/main/kotlin/com/x8bit/bitwarden/ui/vault/feature/addedit/VaultAddEditViewModel.kt
++++ b/app/src/main/kotlin/com/x8bit/bitwarden/ui/vault/feature/addedit/VaultAddEditViewModel.kt
+@@ -578,6 +578,28 @@
+             )
+             true
+         } else if (
++            content.type is VaultAddEditState.ViewState.Content.ItemType.Login &&
++            (content.type as VaultAddEditState.ViewState.Content.ItemType.Login)
++                .username
++                .isBlank()
++        ) {
++            showGenericErrorDialog(
++                message = BitwardenString.vault_pro_account_required.asText(),
++            )
++            true
++        } else if (
++            content.type is VaultAddEditState.ViewState.Content.ItemType.Login &&
++            content.common.customFieldData.none { field ->
++                (field.name == "邮箱" || field.name == "手机号") &&
++                    field is VaultAddEditState.Custom.TextField &&
++                    field.value.isNotBlank()
++            }
++        ) {
++            showGenericErrorDialog(
++                message = BitwardenString.vault_pro_contact_required.asText(),
++            )
++            true
++        } else if (
+             content.common.selectedOwnerId != null &&
+             content.common.selectedOwner?.collections?.all { !it.isSelected } == true
+         ) {
