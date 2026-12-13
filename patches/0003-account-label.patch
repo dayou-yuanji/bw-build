@@ -1,0 +1,25 @@
+--- a/app/src/main/kotlin/com/x8bit/bitwarden/ui/vault/feature/addedit/VaultAddEditViewModel.kt
++++ b/app/src/main/kotlin/com/x8bit/bitwarden/ui/vault/feature/addedit/VaultAddEditViewModel.kt
+@@ -224,6 +224,11 @@
+                                             listOf(
+                                                 VaultAddEditState.Custom.TextField(
+                                                     itemId = UUID.randomUUID().toString(),
++                                                    name = "用户名（昵称）",
++                                                    value = "",
++                                                ),
++                                                VaultAddEditState.Custom.TextField(
++                                                    itemId = UUID.randomUUID().toString(),
+                                                     name = "邮箱",
+                                                     value = "",
+                                                 ),
+--- a/ui/src/main/res/values-zh-rCN/strings.xml
++++ b/ui/src/main/res/values-zh-rCN/strings.xml
+@@ -65,7 +65,7 @@
+     <string name="sync">同步</string>
+     <string name="uri">URI</string>
+     <string name="website_uri">网站 (URI)</string>
+-    <string name="username">用户名</string>
++    <string name="username">账号</string>
+     <string name="validation_field_required">必须填写 %1$s 字段。</string>
+     <string name="you_must_attach_a_file_to_save_this_send">必须附加一个文件才能保存此 Send。</string>
+     <string name="value_has_been_copied">%1$s 已复制</string>
