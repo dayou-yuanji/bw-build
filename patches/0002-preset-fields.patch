@@ -1,0 +1,64 @@
+--- a/app/src/main/kotlin/com/x8bit/bitwarden/ui/vault/feature/addedit/VaultAddEditViewModel.kt
++++ b/app/src/main/kotlin/com/x8bit/bitwarden/ui/vault/feature/addedit/VaultAddEditViewModel.kt
+@@ -210,16 +210,52 @@
+                                 isIndividualVaultDisabled = isIndividualVaultDisabled,
+                             )
+                             ?: totpData?.toDefaultAddTypeContent(isIndividualVaultDisabled)
+-                            ?: VaultAddEditState.ViewState.Content(
+-                                common = VaultAddEditState.ViewState.Content.Common(
+-                                    selectedFolderId = selectedFolderId,
+-                                    selectedCollectionId = selectedCollectionId,
+-                                ),
+-                                isIndividualVaultDisabled = isIndividualVaultDisabled,
+-                                type = vaultCipherType.toItemType(
++                            ?: run {
++                                val newItemType = vaultCipherType.toItemType(
+                                     initialData = vaultAddEditType.initialData,
+-                                ),
+-                            )
++                                )
++                                VaultAddEditState.ViewState.Content(
++                                    common = VaultAddEditState.ViewState.Content.Common(
++                                        selectedFolderId = selectedFolderId,
++                                        selectedCollectionId = selectedCollectionId,
++                                        customFieldData = if (
++                                            newItemType is VaultAddEditState.ViewState.Content.ItemType.Login
++                                        ) {
++                                            listOf(
++                                                VaultAddEditState.Custom.TextField(
++                                                    itemId = UUID.randomUUID().toString(),
++                                                    name = "邮箱",
++                                                    value = "",
++                                                ),
++                                                VaultAddEditState.Custom.TextField(
++                                                    itemId = UUID.randomUUID().toString(),
++                                                    name = "手机号",
++                                                    value = "",
++                                                ),
++                                                VaultAddEditState.Custom.TextField(
++                                                    itemId = UUID.randomUUID().toString(),
++                                                    name = "密保问题1",
++                                                    value = "",
++                                                ),
++                                                VaultAddEditState.Custom.TextField(
++                                                    itemId = UUID.randomUUID().toString(),
++                                                    name = "密保问题2",
++                                                    value = "",
++                                                ),
++                                                VaultAddEditState.Custom.TextField(
++                                                    itemId = UUID.randomUUID().toString(),
++                                                    name = "密保问题3",
++                                                    value = "",
++                                                ),
++                                            )
++                                        } else {
++                                            emptyList()
++                                        },
++                                    ),
++                                    isIndividualVaultDisabled = isIndividualVaultDisabled,
++                                    type = newItemType,
++                                )
++                            }
+                     }
+ 
+                     is VaultAddEditType.EditItem -> VaultAddEditState.ViewState.Loading
