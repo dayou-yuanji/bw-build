@@ -1,0 +1,67 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: 'bitwarden/android 的分支或提交'
+        required: false
+        default: 'main'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: 拉取构建仓库
+        uses: actions/checkout@v4
+
+      - name: 拉取官方源码
+        uses: actions/checkout@v4
+        with:
+          repository: bitwarden/android
+          ref: ${{ inputs.upstream_ref }}
+          path: src
+          fetch-depth: 1
+
+      - name: 安装 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: 安装 Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 platforms;android-37.1 build-tools;36.0.0 build-tools;37.0.0'
+
+      - name: 应用补丁
+        run: |
+          shopt -s nullglob
+          files=(patches/*.patch)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "没有补丁，按原样编译"
+          else
+            cd src
+            for p in ../patches/*.patch; do
+              echo "== 应用 $p"; git apply -v "$p" || { echo "补丁失败"; exit 1; }
+            done
+          fi
+
+      - name: 编译
+        env:
+          GITHUB_TOKEN: ${{ secrets.BW_PACKAGES_TOKEN }}
+        run: |
+          cd src
+          ./gradlew assembleStandardDebug --no-daemon --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
+
+      - name: 上传 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitwarden-debug-apk
+          path: src/app/build/outputs/apk/standard/debug/*.apk
+          if-no-files-found: error
