@@ -1,0 +1,49 @@
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -62,7 +62,7 @@
+     }
+ 
+     defaultConfig {
+-        applicationId = "com.x8bit.bitwarden"
++        applicationId = "com.vaultprobe.app"
+         minSdk {
+             version = release(libs.versions.minSdk.get().toInt())
+         }
+--- a/app/src/standardDebug/google-services.json
++++ b/app/src/standardDebug/google-services.json
+@@ -10,7 +10,7 @@
+       "client_info": {
+         "mobilesdk_app_id": "1:1093287226212:android:6ec272cee7c1c17a4b2871",
+         "android_client_info": {
+-          "package_name": "com.x8bit.bitwarden.dev"
++          "package_name": "com.vaultprobe.app.dev"
+         }
+       },
+       "oauth_client": [
+--- a/app/src/main/res/values/strings_non_localized.xml
++++ b/app/src/main/res/values/strings_non_localized.xml
+@@ -1,4 +1,4 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_name" translatable="false">Bitwarden Dev</string>
++    <string name="app_name" translatable="false">密码库</string>
+ </resources>
+--- a/app/src/release/res/values/strings_non_localized.xml
++++ b/app/src/release/res/values/strings_non_localized.xml
+@@ -1,4 +1,4 @@
+ <resources>
+     <!--Common-->
+-    <string name="app_name" translatable="false">Bitwarden</string>
++    <string name="app_name" translatable="false">密码库</string>
+ </resources>
+--- a/ui/src/main/kotlin/com/bitwarden/ui/platform/feature/settings/appearance/model/AppTheme.kt
++++ b/ui/src/main/kotlin/com/bitwarden/ui/platform/feature/settings/appearance/model/AppTheme.kt
+@@ -8,7 +8,7 @@
+  * The [value] is used for consistent storage purposes.
+  */
+ enum class AppTheme(val value: String?, val osValue: Int) {
+-    DEFAULT(value = null, osValue = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
++    DEFAULT(value = null, osValue = AppCompatDelegate.MODE_NIGHT_NO),
+     DARK(value = "dark", osValue = AppCompatDelegate.MODE_NIGHT_YES),
+     LIGHT(value = "light", osValue = AppCompatDelegate.MODE_NIGHT_NO),
+ }
