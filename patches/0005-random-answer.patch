@@ -12,9 +12,17 @@
                  cardStyle = cardStyle,
                  modifier = modifier.testTag("AddEditCustomTextField"),
              )
-@@ -208,6 +213,14 @@
-         showPasswordTestTag = "CustomFieldShowPasswordButton",
-         passwordFieldTestTag = "CustomFieldValue",
+@@ -231,6 +236,7 @@
+     onEditValue: () -> Unit,
+     cardStyle: CardStyle,
+     modifier: Modifier = Modifier,
++    onRandomClick: (() -> Unit)? = null,
+ ) {
+     BitwardenTextField(
+         label = label,
+@@ -239,6 +245,14 @@
+         singleLine = false,
+         textFieldTestTag = "CustomFieldValue",
          actions = {
 +            if (onRandomClick != null) {
 +                BitwardenStandardIconButton(
@@ -27,14 +35,6 @@
              BitwardenStandardIconButton(
                  vectorIconRes = BitwardenDrawable.ic_cog,
                  contentDescription = stringResource(id = BitwardenString.edit),
-@@ -231,6 +244,7 @@
-     onEditValue: () -> Unit,
-     cardStyle: CardStyle,
-     modifier: Modifier = Modifier,
-+    onRandomClick: (() -> Unit)? = null,
- ) {
-     BitwardenTextField(
-         label = label,
 @@ -329,3 +343,36 @@
          is VaultAddEditState.Custom.LinkedField -> this.copy(name = name)
          is VaultAddEditState.Custom.TextField -> this.copy(name = name)
