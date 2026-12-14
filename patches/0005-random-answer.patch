@@ -1,0 +1,74 @@
+--- a/app/src/main/kotlin/com/x8bit/bitwarden/ui/vault/feature/addedit/VaultAddEditCustomField.kt
++++ b/app/src/main/kotlin/com/x8bit/bitwarden/ui/vault/feature/addedit/VaultAddEditCustomField.kt
+@@ -145,6 +145,11 @@
+                 value = customField.value,
+                 onValueChanged = { onCustomFieldValueChange(customField.copy(value = it)) },
+                 onEditValue = { shouldShowChooserDialog = true },
++                onRandomClick = {
++                    onCustomFieldValueChange(
++                        customField.copy(value = randomChineseAnswer(customField.name)),
++                    )
++                },
+                 cardStyle = cardStyle,
+                 modifier = modifier.testTag("AddEditCustomTextField"),
+             )
+@@ -208,6 +213,14 @@
+         showPasswordTestTag = "CustomFieldShowPasswordButton",
+         passwordFieldTestTag = "CustomFieldValue",
+         actions = {
++            if (onRandomClick != null) {
++                BitwardenStandardIconButton(
++                    vectorIconRes = BitwardenDrawable.ic_generate,
++                    contentDescription = "随机生成",
++                    onClick = onRandomClick,
++                    modifier = Modifier.testTag("CustomFieldRandomButton"),
++                )
++            }
+             BitwardenStandardIconButton(
+                 vectorIconRes = BitwardenDrawable.ic_cog,
+                 contentDescription = stringResource(id = BitwardenString.edit),
+@@ -231,6 +244,7 @@
+     onEditValue: () -> Unit,
+     cardStyle: CardStyle,
+     modifier: Modifier = Modifier,
++    onRandomClick: (() -> Unit)? = null,
+ ) {
+     BitwardenTextField(
+         label = label,
+@@ -329,3 +343,36 @@
+         is VaultAddEditState.Custom.LinkedField -> this.copy(name = name)
+         is VaultAddEditState.Custom.TextField -> this.copy(name = name)
+     }
++
++private val RANDOM_SURNAMES: List<String> =
++    listOf("李", "王", "张", "刘", "陈", "杨", "赵", "黄", "周", "吴", "徐", "孙", "马", "朱")
++private val RANDOM_GIVEN_NAMES: List<String> =
++    listOf("梅", "芳", "强", "磊", "静", "敏", "洋", "勇", "艳", "杰", "霞", "军", "丽", "涛")
++private val RANDOM_CITIES: List<String> =
++    listOf("杭州", "苏州", "青岛", "成都", "长沙", "西安", "厦门", "洛阳", "扬州", "桂林")
++private val RANDOM_SCHOOLS: List<String> =
++    listOf("实验小学", "第二中学", "育才小学", "第一中学", "师范附小", "城关小学")
++private val RANDOM_PETS: List<String> =
++    listOf("小黄", "豆豆", "咪咪", "旺财", "团团", "布丁", "雪球", "阿花")
++private val RANDOM_COMPANIES: List<String> =
++    listOf("机电厂", "报社", "设计院", "贸易公司", "中学", "医院")
++private val RANDOM_WORDS: List<String> =
++    listOf("青梅", "长风", "远山", "秋月", "小满", "听雨", "南山", "白露", "半夏", "清和")
++
++/**
++ * 按字段名生成一个中文随机答案，用于密保问题等自定义字段。
++ */
++private fun randomChineseAnswer(fieldName: String): String =
++    when {
++        fieldName.contains("宠物") -> RANDOM_PETS.random()
++        fieldName.contains("城市") -> RANDOM_CITIES.random()
++        fieldName.contains("学校") -> RANDOM_SCHOOLS.random()
++        fieldName.contains("工作") || fieldName.contains("公司") -> RANDOM_COMPANIES.random()
++        fieldName.contains("邮箱") ->
++            "user" + (1000..9999).random() + "@example.com"
++        fieldName.contains("手机") ->
++            "1" + (3..9).random() + (1..9).joinToString(separator = "") { (0..9).random().toString() }
++        fieldName.contains("密保") || fieldName.contains("姓名") ->
++            RANDOM_SURNAMES.random() + RANDOM_GIVEN_NAMES.random()
++        else -> RANDOM_WORDS.random() + RANDOM_WORDS.random()
++    }
